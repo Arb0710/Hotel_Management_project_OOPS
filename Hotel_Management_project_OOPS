@@ -1,0 +1,292 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+	
+class User {
+public:
+    int user_id;
+    string name;
+    string email;
+    string password;
+
+    User(int id, string n, string e, string p) 
+        : user_id(id), name(n), email(e), password(p) {}
+};
+
+class Booking {
+public:
+    int user_id;
+    string check_in_date;
+    int days;
+    double room_rent;
+    int room_number;
+
+    Booking(int uid, string date, int d, double rent, int room_num)
+        : user_id(uid), check_in_date(date), days(d), room_rent(rent), room_number(room_num) {}
+};
+
+class RestaurantOrder {
+public:
+    int user_id;
+    int dish_choice;
+    int quantity;
+    double bill;
+
+    RestaurantOrder(int uid, int choice, int qty, double b)
+        : user_id(uid), dish_choice(choice), quantity(qty), bill(b) {}
+};
+
+class GamingSession {
+public:
+    int user_id;
+    int game_choice;
+    int hours;
+    double bill;
+
+    GamingSession(int uid, int choice, int h, double b)
+        : user_id(uid), game_choice(choice), hours(h), bill(b) {}
+};
+
+
+class HotelSystem {
+private:
+
+    vector<User> users;
+    vector<Booking> bookings;
+    vector<RestaurantOrder> food_orders;
+    vector<GamingSession> gaming_sessions;
+
+    int next_user_id = 1;
+    int next_room_number = 1;
+    int logged_in_user_id = -1;
+
+    User* getUserById(int id) {
+        for (auto& user : users) {
+            if (user.user_id == id) return &user;
+        }
+        return nullptr;
+    }
+    
+public:
+    bool signUp() {
+        string name, email, password;
+        cout << "\nEnter name: ";
+	cin >>	ws;
+        getline(cin, name);
+        cout << "Enter E-mail: ";
+        cin >> email;
+        cout << "Enter password: ";
+        cin >> password;
+	
+	for (const auto& u : users) {
+            if (u.email == email) {
+                cout << "\nE-mail already exists!\n";
+                return false;
+            }
+        }
+
+        users.push_back(User(next_user_id, name, email, password));
+        logged_in_user_id = next_user_id;
+        next_user_id++;
+        
+        cout << "\nAccount Created Successfully\n";
+        return true;
+    }
+
+    bool login() {
+        string email, password;
+        cout << "\nEnter E-Mail: ";
+        cin >> email;
+        cout << "Enter Password: ";
+        cin >> password;
+
+        for (const auto& u : users) {
+            if (u.email == email && u.password == password) {
+                logged_in_user_id = u.user_id;
+                cout << "\nHello " << u.name << "\n";
+                return true;
+            }
+        }
+        cout << "Incorrect E-mail or Password\n";
+        return false;
+    }
+    
+    bool isLoggedIn() const {
+        return logged_in_user_id != -1;
+    }
+
+    void logout() {
+        logged_in_user_id = -1;
+        cout << "\nLogged out successfully. Returning to main menu...\n";
+    }
+			
+
+    void bookRoom() {
+        if (logged_in_user_id == -1) return;
+
+        string check_in_date;
+        int days, choice;
+        double room_rent = 0.0;
+
+        cout << "\nEnter check-in-date (DD/MM/YYYY): ";
+        cin >> check_in_date;
+        cout << "Enter the number of days you want to stay: ";
+        cin >> days;
+
+        cout << "\nWe have The Following Rooms For You\n";
+        cout << " 1. Royal  Rs. 7500 \n";
+        cout << " 2. Elite  Rs. 4500 \n";
+        cout << " 3. Budget Rs. 2500 \n";
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) room_rent = days * 7500.0; 
+        else if (choice == 2) room_rent = days * 4500.0;
+        else if (choice == 3) room_rent = days * 2500.0;
+        else {
+            cout << "Invalid Input, Please Try Again !!!\n";
+            return;
+        }
+
+        bookings.push_back(Booking(logged_in_user_id, check_in_date, days, room_rent, next_room_number));
+        cout << "\nRoom Booked Successfully!\n";
+        cout << "Your Room Number is " << next_room_number << "\n";
+        next_room_number++;
+    }
+
+    void orderRestaurant() {
+        if (logged_in_user_id == -1) return;
+
+        int choice, quantity;
+        double bill = 0.0;
+
+        cout << "\n1. Vegetarian Buffet      Rs. 600\n";
+        cout << "2. Non-Vegetarian Buffet  Rs. 800\n";
+        cout << "\nEnter Your Choice: ";
+        cin >> choice;
+        cout << "Enter Number Of People: ";
+        cin >> quantity;
+
+        if (choice == 1) bill = quantity * 600.0;
+        else if (choice == 2) bill = quantity * 800.0;
+        else {
+            cout << "Invalid Choice\n";
+            return;
+        }
+
+        food_orders.push_back(RestaurantOrder(logged_in_user_id, choice, quantity, bill));
+        cout << "\nYour food bill is " << bill << " Rs.\n";
+        cout << "Hope you enjoy your meal!\n";
+    }
+
+    void playGaming() {
+        if (logged_in_user_id == -1) return;
+
+        int choice, hours;
+        double bill = 0.0;
+
+        cout << "\n1. Table Tennis          150 Rs./HR\n";
+        cout << "2. Bowling               100 Rs./HR\n";
+        cout << "3. Snooker               250 Rs./HR\n";
+        cout << "4. VR World Gaming       400 Rs./HR\n";
+        cout << "5. Video Games           300 Rs./HR\n";
+        cout << "6. Swimming Pool Games   350 Rs./HR\n";
+        cout << "7. Exit\n";
+        cout << "\nEnter The Game You Want To Play : ";
+        cin >> choice;
+        
+        if (choice == 7) return;
+
+        cout << "Enter No. Of hours You Want To Play: ";
+        cin >> hours;
+
+        switch (choice) {
+            case 1: bill = hours * 150.0; cout << "You selected Table Tennis\n"; break;
+            case 2: bill = hours * 100.0; cout << "You selected Bowling\n"; break;
+            case 3: bill = hours * 250.0; cout << "You selected Snooker\n"; break;
+            case 4: bill = hours * 400.0; cout << "You selected VR World Gaming\n"; break;
+            case 5: bill = hours * 300.0; cout << "You selected Video Games\n"; break;
+            case 6: bill = hours * 350.0; cout << "You selected Swimming Pool Games\n"; break;
+            default: cout << "Invalid Input, Please Try Again !!!\n"; return;
+        }
+
+        gaming_sessions.push_back(GamingSession(logged_in_user_id, choice, hours, bill));
+        cout << "\nYour Gaming Bill is: " << bill << " Rs.\n";
+        cout << "Enjoy Gaming!\n";
+    }
+
+    void generateInvoice() {
+        if (logged_in_user_id == -1) return;
+	
+        double total_room = 0, total_food = 0, total_gaming = 0;
+
+        
+        for (const auto& b : bookings) {
+            if (b.user_id == logged_in_user_id) total_room += b.room_rent;
+        }
+        for (const auto& f : food_orders) {
+            if (f.user_id == logged_in_user_id) total_food += f.bill;
+        }
+        for (const auto& g : gaming_sessions) {
+            if (g.user_id == logged_in_user_id) total_gaming += g.bill;
+        }
+
+        User* u = getUserById(logged_in_user_id);
+        string name = u ? u->name : "Unknown";
+
+        cout << "\n **** ARRIOTT HOTEL **** CUSTOMER BILLING ****\n";
+        cout << "\nCUSTOMER NAME :   " << name;
+        cout << "\nROOM RENT:        Rs. " << total_room;
+        cout << "\nRESTAURANT BILL:  Rs. " << total_food;
+        cout << "\nGAMING BILL:      Rs. " << total_gaming;
+        cout << "\n--------------------------------------------";
+        cout << "\nTOTAL AMOUNT :    Rs. " << (total_room + total_food + total_gaming) << "\n";
+    }
+};
+
+int main() {
+    HotelSystem hotel;
+    int choice;
+
+    while (true) {
+        
+        if (!hotel.isLoggedIn()) {
+            cout << "\nWelcome to Arriott Hotel\n";
+            cout << "1. Sign Up\n2. Login\n3. Exit Program\n";
+            cout << "Enter choice: ";
+            cin >> choice;
+
+            if (choice == 1) {
+                hotel.signUp();
+            } else if (choice == 2) {
+                hotel.login();
+            } else if (choice == 3) {
+                cout << "Closing system. Goodbye!\n";
+                return 0;
+            } else {
+                cout << "Invalid Choice, Enter a valid choice\n";
+            }
+        } 
+        
+        else {
+            cout << "\n--- HOTEL SERVICES ---\n";
+            cout << "1. Book Room\n2. Restaurant\n3. Gaming Zone\n4. Generate Invoice\n5. Logout\n";
+            cout << "\nEnter choice: ";
+            cin >> choice;
+
+            switch (choice) {
+                case 1: hotel.bookRoom(); break;
+                case 2: hotel.orderRestaurant(); break;
+                case 3: hotel.playGaming(); break;
+                case 4: hotel.generateInvoice(); break;
+                case 5: 
+                    hotel.logout();
+                    break;
+                default: cout << "Invalid choice, Please enter valid choice\n";
+            }
+        }
+    }
+    return 0;
+}
